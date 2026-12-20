@@ -1,15 +1,21 @@
-# MovieBox Discovery UI
+# GENRAL TV API — Native JSON format, Vercel
 
-واجهة عربية ثابتة مع Cloudflare Worker يضيف وسيط API من جهة الخادم. لا تحتاج إلى تثبيت Node على جهازك.
+Deploy from a private GitHub repository, Framework Preset Other. No external dependencies.
+Set API_AES_PASS in Vercel's Environment Variables to the value from the supplied Python catalog script.
+Set APP_ID and API_HOST only if needed.
 
-## النشر
+Native routes:
+- GET /api/categories — array of {id,title,logo,url}
+- GET /api/channels?category=1 — array of {id,title,logo,category_id,category,servers}
+- GET /api/stream?id=123&category=1 — native channel object with servers containing name,type,url,headers
+- GET /play/123.m3u8?category=1 — redirect to approved HLS requiring no custom headers
+- GET /api/search?q=word
+- /categories, /channels, /stream and /search are equivalent short paths.
 
-ارفع كل ملفات المشروع إلى GitHub، ثم اربط المستودع بـ Cloudflare Workers/Pages. اجعل أمر النشر `npx wrangler deploy`. ملف `wrangler.jsonc` يحدد `worker.js` كمدخل، ويخدم ملفات الواجهة من مجلد المشروع. عند كل تحديث للمستودع يعاد النشر.
+IDs in examples are illustrative. Fetch sources at channel playback time. When calling /api/stream pass the category to avoid scanning every category on Vercel.
 
-## ما تغيّر بعد سجل النشر
-
-السجل الذي أرسلته يبيّن أن Wrangler ما زال يبني Worker قديمًا يستورد `./lib/signing.js`. لتوافق النسختين، يوجد ملف التوقيع الآن في جذر المستودع وداخل `lib/`. ارفع المجلد `lib` مع ملفاته، وتأكد من رفع نسخة `worker.js` المحدّثة أيضًا. لا تضف `lib/**` إلى `.assetsignore`.
-
-المشروع يحتوي Worker فعليًا ومسارات `/api/list` و`/api/search` و`/api/detail`، وتوقيع الطلبات وترويسات MovieBox. الواجهة تستدعي هذه المسارات من نفس النطاق، فلا تتصل مباشرة بخدمة MovieBox من المتصفح.
-
-التوقيع يستخدم HMAC-MD5 وصيغ الترويسات ومسارات الطلب التي عثرنا عليها في إضافة `.cs3`. إذا رفضت MovieBox الطلب، ستعرض الواجهة رسالة الخطأ. قد تتغير مفاتيح التوقيع أو ترويسات الخدمة لاحقًا.
+For playback set PLAYBACK_HOSTS to comma-separated domains you are authorized to distribute, e.g. media.example.com,cdn.example.com (example placeholders).
+Direct sources already supplied in the catalog are returned only for these hosts. For a provider requiring signing, use your authorized playback URLs instead by setting PLAYBACK_SOURCES_JSON, e.g.
+{"123":[{"name":"HD","url":"https://media.example.com/live.m3u8","headers":{"User-Agent":"MyPlayer"}}]}
+If no authorized direct source exists the stream route returns 404. Use the returned headers in your player.
+No stream token forgery, DRM licenses, anti-bot evasion, or video-segment proxy. Cache is per running function instance, and may reset on cold starts.
