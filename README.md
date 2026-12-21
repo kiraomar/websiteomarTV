@@ -9,6 +9,7 @@ Native routes:
 - GET /api/channels?category=1 — array of {id,title,logo,category_id,category,servers}
 - GET /api/stream?id=123&category=1 — native channel object with servers containing name,type,url,headers
 - GET /play/123.m3u8?category=1 — stable local playback URL that resolves the approved GENRAL HLS source
+- GENRAL endpoints with obfuscated suffixes such as `mono.json` are preserved and treated as playlist sources.
 - GET /api/search?q=word
 - /categories, /channels, /stream and /search are equivalent short paths.
 
