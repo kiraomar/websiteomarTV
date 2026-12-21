@@ -1,21 +1,18 @@
-# GENRAL TV API — Native JSON format, Vercel
+# Omar TV API
 
-Deploy from a private GitHub repository, Framework Preset Other. No external dependencies.
-Set API_AES_PASS in Vercel's Environment Variables to the value from the supplied Python catalog script.
-Set APP_ID and API_HOST only if needed.
+نسخة Vercel من واجهة القنوات التي تستخدم نفس بروتوكول المشروع المرجعي `fortestiptv`.
 
-Native routes:
-- GET /api/categories — array of {id,title,logo,url}
-- GET /api/channels?category=1 — array of {id,title,logo,category_id,category,servers}
-- GET /api/stream?id=123&category=1 — native channel object with servers containing name,type,url,headers
-- GET /play/123.m3u8?category=1 — redirect to approved HLS requiring no custom headers
-- GET /api/search?q=word
-- /categories, /channels, /stream and /search are equivalent short paths.
+## المسارات
 
-IDs in examples are illustrative. Fetch sources at channel playback time. When calling /api/stream pass the category to avoid scanning every category on Vercel.
+- `GET /channels?topic=all` لجلب القنوات.
+- `GET /get-all-topics` لجلب التصنيفات.
+- `GET /stream?id_live=CHANNEL_ID` لجلب مصادر القناة.
+- `GET /play/CHANNEL_ID.m3u8` لإرجاع قائمة HLS الرئيسية.
+- `GET /search?q=كلمة` للبحث.
+- `GET /playlist.m3u` لإنشاء قائمة تشغيل M3U.
 
-For playback set PLAYBACK_HOSTS to comma-separated domains you are authorized to distribute, e.g. media.example.com,cdn.example.com (example placeholders).
-Direct sources already supplied in the catalog are returned only for these hosts. For a provider requiring signing, use your authorized playback URLs instead by setting PLAYBACK_SOURCES_JSON, e.g.
-{"123":[{"name":"HD","url":"https://media.example.com/live.m3u8","headers":{"User-Agent":"MyPlayer"}}]}
-If no authorized direct source exists the stream route returns 404. Use the returned headers in your player.
-No stream token forgery, DRM licenses, anti-bot evasion, or video-segment proxy. Cache is per running function instance, and may reset on cold starts.
+## النشر على Vercel
+
+المشروع يستخدم `index.js` كـ Express serverless function. شغّل `npm install` ثم انشره على Vercel باستخدام إعدادات `vercel.json`.
+
+> يعتمد تشغيل القنوات على توفر خدمة المصدر الخارجية وصلاحية بياناتها، وقد تتغير روابط البث أو تتوقف من جهة المزود.

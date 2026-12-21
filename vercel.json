@@ -1,14 +1,15 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "functions": {"api/*.js":{"maxDuration":60}},
-  "rewrites": [
-    {"source":"/","destination":"/api/categories"},
-    {"source":"/categories","destination":"/api/categories"},
-    {"source":"/channels","destination":"/api/channels"},
-    {"source":"/api/categories/:id/channels","destination":"/api/channels?category=:id"},
-    {"source":"/stream","destination":"/api/stream"},
-    {"source":"/search","destination":"/api/search"},
-    {"source":"/play/:id.m3u8","destination":"/api/play?id=:id"}
+  "version": 2,
+  "builds": [
+    {
+      "src": "index.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/index.js"
+    }
   ]
 }

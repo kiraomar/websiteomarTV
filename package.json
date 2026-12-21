@@ -1,6 +1,11 @@
 {
-  "name": "genraltv-catalog",
+  "name": "omartv-proxy",
   "version": "1.0.0",
-  "private": true,
-  "engines": {"node": "22.x"}
+  "main": "index.js",
+  "dependencies": {
+    "axios": "^1.7.7",
+    "crypto-js": "^4.2.0",
+    "express": "^4.21.0",
+    "node-cache": "^5.1.2"
+  }
 }
